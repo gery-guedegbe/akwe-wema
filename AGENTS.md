@@ -13,11 +13,11 @@ Hors ligne, sans compte ni serveur, base SQLite dans le navigateur. Devise : fra
 
 ## Documents
 
-| Fichier | Contenu | Quand le lire |
-| --- | --- | --- |
-| `AGENTS.md` | Contexte, état, invariants | Toujours |
-| `PLAN.md` | Fonctionnalités, règles, étapes, validation | La section de l'étape en cours, plus les sections 3 et 7 |
-| `README.md` | Installation et lancement | Pour exécuter le projet |
+| Fichier     | Contenu                                     | Quand le lire                                            |
+| ----------- | ------------------------------------------- | -------------------------------------------------------- |
+| `AGENTS.md` | Contexte, état, invariants                  | Toujours                                                 |
+| `PLAN.md`   | Fonctionnalités, règles, étapes, validation | La section de l'étape en cours, plus les sections 3 et 7 |
+| `README.md` | Installation et lancement                   | Pour exécuter le projet                                  |
 
 ## Pile
 
@@ -41,19 +41,19 @@ npm run format
 
 Arborescence cible. Marquer chaque élément comme créé au fil des étapes.
 
-| Chemin | Rôle | Créé |
-| --- | --- | --- |
-| `src/app/` | Point d'entrée, navigation, thème | Oui |
-| `src/features/expenses/` | Saisie et vue du jour | Non |
-| `src/features/history/` | Historique mensuel | Non |
-| `src/features/backup/` | Export et restauration | Non |
-| `src/db/worker.ts` | Seul code qui parle à SQLite | Non |
-| `src/db/client.ts` | Messages typés vers le Worker | Non |
-| `src/db/migrations/` | Schéma versionné | Non |
-| `src/db/repositories/` | Accès aux dépenses | Non |
-| `src/shared/ui/` | Composants réutilisables | Non |
-| `src/shared/lib/` | Dates et montants | Non |
-| `tests/e2e/` | Parcours de bout en bout | Non |
+| Chemin                   | Rôle                              | Créé |
+| ------------------------ | --------------------------------- | ---- |
+| `src/app/`               | Point d'entrée, navigation, thème | Oui  |
+| `src/features/expenses/` | Saisie et vue du jour             | Non  |
+| `src/features/history/`  | Historique mensuel                | Non  |
+| `src/features/backup/`   | Export et restauration            | Non  |
+| `src/db/worker.ts`       | Seul code qui parle à SQLite      | Non  |
+| `src/db/client.ts`       | Messages typés vers le Worker     | Non  |
+| `src/db/migrations/`     | Schéma versionné                  | Non  |
+| `src/db/repositories/`   | Accès aux dépenses                | Non  |
+| `src/shared/ui/`         | Composants réutilisables          | Non  |
+| `src/shared/lib/`        | Dates et montants                 | Non  |
+| `tests/e2e/`             | Parcours de bout en bout          | Non  |
 
 ## Invariants
 
@@ -80,32 +80,34 @@ Dernière mise à jour : 2026-12-23.
 - Fait : cahier des charges, `PLAN.md`, `AGENTS.md`, socle Vite/React/TypeScript/Tailwind.
 - En cours : validation de l'étape 1.
 - Code : page minimale responsive avec thème clair/sombre.
+- Outils vérifiés : Node.js 24.15.0, npm 12.2.0, Git 2.54.0.
+- Dépendance choisie : TypeScript 6.0.3, compatible avec typescript-eslint 8.77.0.
 
 ## Ce qui reste
 
-| Étape | Statut |
-| --- | --- |
-| 1. Socle | À valider |
-| 2. Preuve technique SQLite | À faire |
-| 3. Données | À faire |
-| 4. Saisie et journée | À faire |
-| 5. Historique et suggestions | À faire |
-| 6. Sauvegarde | À faire |
-| 7. PWA | À faire |
-| 8. Qualité | À faire |
-| 9. Mise en ligne | À faire |
+| Étape                        | Statut    |
+| ---------------------------- | --------- |
+| 1. Socle                     | À valider |
+| 2. Preuve technique SQLite   | À faire   |
+| 3. Données                   | À faire   |
+| 4. Saisie et journée         | À faire   |
+| 5. Historique et suggestions | À faire   |
+| 6. Sauvegarde                | À faire   |
+| 7. PWA                       | À faire   |
+| 8. Qualité                   | À faire   |
+| 9. Mise en ligne             | À faire   |
 
 Statuts : À faire, En cours, À valider, Validée (après accord de l'utilisateur seulement).
 
 ## Décisions
 
-| Date | Décision | Raison |
-| --- | --- | --- |
-| 2026-12-23 | SQLite dans le navigateur | Autonomie et hors ligne |
-| 2026-12-23 | Vite plutôt que Next.js | Aucun serveur |
-| 2026-12-23 | Pas de catégories en version 1 | Saisie la plus courte possible |
-| 2026-12-23 | Cible : Android avec Chrome | Téléphone de l'utilisateur |
-| 2026-12-23 | Nom : Akwɛ Wema, `akwe-wema` en technique | Choix de l'utilisateur |
+| Date       | Décision                                  | Raison                         |
+| ---------- | ----------------------------------------- | ------------------------------ |
+| 2026-12-23 | SQLite dans le navigateur                 | Autonomie et hors ligne        |
+| 2026-12-23 | Vite plutôt que Next.js                   | Aucun serveur                  |
+| 2026-12-23 | Pas de catégories en version 1            | Saisie la plus courte possible |
+| 2026-12-23 | Cible : Android avec Chrome               | Téléphone de l'utilisateur     |
+| 2026-12-23 | Nom : Akwɛ Wema, `akwe-wema` en technique | Choix de l'utilisateur         |
 
 ## Questions ouvertes
 
