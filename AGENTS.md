@@ -78,17 +78,18 @@ Arborescence cible. Marquer chaque élément comme créé au fil des étapes.
 Dernière mise à jour : 2026-12-23.
 
 - Fait : cahier des charges, `PLAN.md`, `AGENTS.md`, socle Vite/React/TypeScript/Tailwind.
-- En cours : validation de l'étape 1.
-- Code : page minimale responsive avec thème clair/sombre.
+- En cours : validation manuelle sur téléphone de la preuve technique SQLite de l'étape 2.
+- Code : page minimale responsive; SQLite WASM installé pour la preuve OPFS.
 - Outils vérifiés : Node.js 24.15.0, npm 12.2.0, Git 2.54.0.
 - Dépendance choisie : TypeScript 6.0.3, compatible avec typescript-eslint 8.77.0.
+- Dépendance SQLite : `@sqlite.org/sqlite-wasm` 3.55.0-build1.
 
 ## Ce qui reste
 
 | Étape                        | Statut    |
 | ---------------------------- | --------- |
-| 1. Socle                     | À valider |
-| 2. Preuve technique SQLite   | À faire   |
+| 1. Socle                     | Validée   |
+| 2. Preuve technique SQLite   | À valider |
 | 3. Données                   | À faire   |
 | 4. Saisie et journée         | À faire   |
 | 5. Historique et suggestions | À faire   |
