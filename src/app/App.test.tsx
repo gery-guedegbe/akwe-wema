@@ -7,7 +7,7 @@ describe("écran d’accueil", () => {
     render(<App />);
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Akwɛ Wema" }),
+      screen.getByRole("button", { name: /Akwɛ Wema/ }),
     ).toBeInTheDocument();
   });
 });

@@ -1,6 +1,6 @@
 # Akwɛ Wema
 
-Application web mobile pour noter ses dépenses du quotidien, sans papier et sans réseau.
+Application web mobile-first pour noter ses dépenses du quotidien et garder les données sur l'appareil.
 « Akwɛ Wema » : le cahier de l'argent, en fongbé.
 
 > Statut : en cours de développement. Voir l'état détaillé dans [AGENTS.md](./AGENTS.md).
@@ -11,14 +11,16 @@ Noter ses dépenses sur un bout de papier fonctionne, jusqu'à ce qu'on le perde
 additionner. Akwɛ Wema garde le même geste (une date, des montants, des motifs) et calcule
 les totaux.
 
-## Fonctionnalités visées pour la version 1
+## Fonctionnalités disponibles dans le navigateur
 
 - Ajouter, modifier et supprimer une dépense (montant en FCFA, motif, date)
-- Voir le total du jour et du mois
-- Parcourir l'historique
-- Réutiliser les motifs fréquents
-- Exporter (JSON, CSV) et restaurer ses données
-- Installer l'application et l'utiliser hors ligne
+- Consulter le total du jour et l'historique mensuel
+- Réutiliser les motifs déjà saisis
+- Exporter en JSON/CSV et restaurer depuis une sauvegarde JSON
+- Annuler une suppression pendant cinq secondes
+
+L'installation PWA et le mode hors ligne seront ajoutés ensuite. Pour l'instant, l'application se
+teste dans Chrome sur `localhost`.
 
 ## Vie privée
 
@@ -28,7 +30,7 @@ exportez régulièrement.
 
 ## Technologies
 
-React, TypeScript, Vite, Tailwind CSS, SQLite (WebAssembly, stockage OPFS), PWA.
+React, TypeScript, Vite, Tailwind CSS et SQLite (WebAssembly, stockage OPFS).
 
 ## Démarrer
 
@@ -38,6 +40,9 @@ Prérequis : Git, Node.js 24 ou une version compatible, et npm.
 npm install
 npm run dev
 ```
+
+Ouvrez l'adresse locale affichée par Vite, généralement `http://localhost:5173`.
+Les dépenses sont conservées dans le stockage local du navigateur pour cette origine.
 
 Avant de proposer une modification :
 

@@ -2,33 +2,29 @@ import type { Expense } from "./schemas/expenseSchema";
 
 export type DatabaseRequestPayload =
   | { type: "open" }
-  | { type: "write"; value: string }
-  | { type: "read" }
-  | { type: "count" }
   | { type: "expense-add"; expense: Expense }
   | {
       type: "expense-update";
-      id: string;
+      expenseId: string;
       amount: number;
       label: string;
       spentOn: string;
       updatedAt: string;
     }
-  | { type: "expense-delete"; id: string; deletedAt: string }
+  | { type: "expense-delete"; expenseId: string; deletedAt: string }
   | { type: "expense-restore"; expenses: Expense[] }
   | { type: "expense-list-day"; spentOn: string }
   | { type: "expense-list-month"; month: string }
+  | { type: "expense-list-all" }
+  | { type: "expense-undo-delete"; expenseId: string; updatedAt: string }
   | { type: "expense-total-day"; spentOn: string }
   | { type: "expense-total-month"; month: string }
   | { type: "expense-frequent-labels"; limit: number };
 
-export type DatabaseRequest = DatabaseRequestPayload & { id: number };
+export type DatabaseRequest = DatabaseRequestPayload & { requestId: number };
 
 export type DatabaseResponse =
   | { id: number; ok: true; type: "open" }
-  | { id: number; ok: true; type: "write" }
-  | { id: number; ok: true; type: "read"; value: string | null }
-  | { id: number; ok: true; type: "count"; value: number }
   | { id: number; ok: true; type: "expense-write" }
   | { id: number; ok: true; type: "expense-list"; expenses: Expense[] }
   | {
@@ -91,7 +87,8 @@ class DatabaseClient {
 
     return new Promise((resolve) => {
       this.pending.set(id, { resolve });
-      worker.postMessage({ ...request, id } as DatabaseRequest);
+      const message: DatabaseRequest = { ...request, requestId: id };
+      worker.postMessage(message);
     });
   }
 

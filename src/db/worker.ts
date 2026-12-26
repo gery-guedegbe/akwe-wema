@@ -21,31 +21,6 @@ async function openDatabase(): Promise<void> {
 
   database = new pool.OpfsSAHPoolDb("/akwe-wema.sqlite3");
   applyMigrations(database);
-  database.exec(`
-    CREATE TABLE IF NOT EXISTS diagnostics (
-      id TEXT PRIMARY KEY,
-      value TEXT NOT NULL
-    );
-  `);
-}
-
-function readValue(): string | null {
-  if (!database) {
-    throw new Error("La base n'est pas ouverte.");
-  }
-
-  const rows = database.exec({
-    sql: "SELECT value FROM diagnostics WHERE id = 'proof'",
-    rowMode: "object",
-    returnValue: "resultRows",
-  });
-
-  if (rows.length === 0) {
-    return null;
-  }
-
-  const value = rows[0]?.value;
-  return typeof value === "string" ? value : null;
 }
 
 function expenseRows(
@@ -99,7 +74,7 @@ async function handleExpenseRequest(
         request.expense.updated_at,
       ],
     });
-    return { id: request.id, ok: true, type: "expense-write" };
+    return { id: request.requestId, ok: true, type: "expense-write" };
   }
 
   if (request.type === "expense-update") {
@@ -114,10 +89,10 @@ async function handleExpenseRequest(
         request.label,
         request.spentOn,
         request.updatedAt,
-        request.id,
+        request.expenseId,
       ],
     });
-    return { id: request.id, ok: true, type: "expense-write" };
+    return { id: request.requestId, ok: true, type: "expense-write" };
   }
 
   if (request.type === "expense-delete") {
@@ -127,9 +102,21 @@ async function handleExpenseRequest(
         SET deleted_at = ?, updated_at = ?
         WHERE id = ? AND deleted_at IS NULL
       `,
-      bind: [request.deletedAt, request.deletedAt, request.id],
+      bind: [request.deletedAt, request.deletedAt, request.expenseId],
     });
-    return { id: request.id, ok: true, type: "expense-write" };
+    return { id: request.requestId, ok: true, type: "expense-write" };
+  }
+
+  if (request.type === "expense-undo-delete") {
+    database.exec({
+      sql: `
+        UPDATE expenses
+        SET deleted_at = NULL, updated_at = ?
+        WHERE id = ?
+      `,
+      bind: [request.updatedAt, request.expenseId],
+    });
+    return { id: request.requestId, ok: true, type: "expense-write" };
   }
 
   if (request.type === "expense-restore") {
@@ -166,7 +153,7 @@ async function handleExpenseRequest(
       database.exec("ROLLBACK");
       throw error;
     }
-    return { id: request.id, ok: true, type: "expense-write" };
+    return { id: request.requestId, ok: true, type: "expense-write" };
   }
 
   if (request.type === "expense-list-day") {
@@ -179,7 +166,7 @@ async function handleExpenseRequest(
       `,
       [request.spentOn],
     );
-    return { id: request.id, ok: true, type: "expense-list", expenses };
+    return { id: request.requestId, ok: true, type: "expense-list", expenses };
   }
 
   if (request.type === "expense-list-month") {
@@ -192,7 +179,16 @@ async function handleExpenseRequest(
       `,
       [request.month],
     );
-    return { id: request.id, ok: true, type: "expense-list", expenses };
+    return { id: request.requestId, ok: true, type: "expense-list", expenses };
+  }
+
+  if (request.type === "expense-list-all") {
+    const expenses = expenseRows(`
+      SELECT id, amount, label, spent_on, created_at, updated_at, deleted_at
+      FROM expenses
+      ORDER BY spent_on ASC, created_at ASC
+    `);
+    return { id: request.requestId, ok: true, type: "expense-list", expenses };
   }
 
   if (
@@ -221,7 +217,7 @@ async function handleExpenseRequest(
     const total = rows[0]?.total;
     const count = rows[0]?.count;
     return {
-      id: request.id,
+      id: request.requestId,
       ok: true,
       type: "expense-total",
       total: typeof total === "number" ? total : 0,
@@ -247,7 +243,7 @@ async function handleExpenseRequest(
       .map((row) => row[0])
       .filter((label): label is string => typeof label === "string");
     return {
-      id: request.id,
+      id: request.requestId,
       ok: true,
       type: "expense-frequent-labels",
       labels,
@@ -262,58 +258,15 @@ async function handleRequest(
 ): Promise<DatabaseResponse> {
   if (request.type === "open") {
     await openDatabase();
-    return { id: request.id, ok: true, type: "open" };
+    return { id: request.requestId, ok: true, type: "open" };
   }
 
   await openDatabase();
-
-  const expenseResponse = await handleExpenseRequest(request);
-  if (expenseResponse) {
-    return expenseResponse;
+  const response = await handleExpenseRequest(request);
+  if (!response) {
+    throw new Error("Opération de base de données non prise en charge.");
   }
-
-  if (request.type === "write") {
-    if (!database) {
-      throw new Error("La base n'est pas ouverte.");
-    }
-
-    database.exec({
-      sql: `
-        INSERT INTO diagnostics (id, value)
-        VALUES ('proof', ?)
-        ON CONFLICT(id) DO UPDATE SET value = excluded.value
-      `,
-      bind: [request.value],
-    });
-    return { id: request.id, ok: true, type: "write" };
-  }
-
-  if (request.type === "read") {
-    return {
-      id: request.id,
-      ok: true,
-      type: "read",
-      value: readValue(),
-    };
-  }
-
-  if (!database) {
-    throw new Error("La base n'est pas ouverte.");
-  }
-
-  const rows = database.exec({
-    sql: "SELECT COUNT(*) AS value FROM diagnostics",
-    rowMode: "object",
-    returnValue: "resultRows",
-  });
-  const count = rows[0]?.value;
-
-  return {
-    id: request.id,
-    ok: true,
-    type: "count",
-    value: typeof count === "number" ? count : 0,
-  };
+  return response;
 }
 
 self.onmessage = async (event: MessageEvent<DatabaseRequest>) => {
@@ -326,7 +279,7 @@ self.onmessage = async (event: MessageEvent<DatabaseRequest>) => {
     const message =
       error instanceof Error ? error.message : "Échec de l'opération SQLite.";
     const response: DatabaseResponse = {
-      id: request.id,
+      id: request.requestId,
       ok: false,
       error: message,
     };

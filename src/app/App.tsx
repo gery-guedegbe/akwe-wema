@@ -1,84 +1,290 @@
-import { useState } from "react";
-import { useDatabaseDiagnostics } from "../features/diagnostics/useDatabaseDiagnostics";
+import { useEffect, useRef, useState } from "react";
+import type { Expense, ExpenseDraft } from "../db/schemas/expenseSchema";
+import { expenseRepository } from "../db/repositories/expenseRepository";
+import { getLocalDateString, getLocalMonthString } from "../shared/lib/dates";
+import ExpenseFormDialog from "../features/expenses/ExpenseFormDialog";
+import DayJournal from "../features/expenses/DayJournal";
+import { useExpenseBook } from "../features/expenses/useExpenseBook";
+import ExpenseHistory from "../features/history/ExpenseHistory";
+import {
+  createBackup,
+  createCsv,
+  downloadFile,
+  parseBackup,
+} from "../features/backup/backup";
+
+type View = "day" | "history";
+
+function moveMonth(month: string, offset: number): string {
+  const [year, monthNumber] = month.split("-").map(Number);
+  return getLocalMonthString(new Date(year, monthNumber - 1 + offset, 1));
+}
 
 export default function App() {
-  const { status, openAndCount, write } = useDatabaseDiagnostics();
-  const [value, setValue] = useState("");
+  const [view, setView] = useState<View>("day");
+  const [selectedDay, setSelectedDay] = useState(
+    getLocalDateString(new Date()),
+  );
+  const [selectedMonth, setSelectedMonth] = useState(
+    getLocalMonthString(new Date()),
+  );
+  const [formExpense, setFormExpense] = useState<Expense | null | undefined>(
+    undefined,
+  );
+  const [undoExpense, setUndoExpense] = useState<Expense | null>(null);
+  const [appError, setAppError] = useState("");
+  const [backupNotice, setBackupNotice] = useState("");
+  const [restoreVersion, setRestoreVersion] = useState(0);
+  const undoTimer = useRef<number | undefined>(undefined);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const book = useExpenseBook(selectedDay, selectedMonth);
+
+  useEffect(() => () => window.clearTimeout(undoTimer.current), []);
+
+  function openAddForm() {
+    setFormExpense(null);
+  }
+
+  function openEditForm(expense: Expense) {
+    setFormExpense(expense);
+  }
+
+  function changeSelectedDay(day: string) {
+    setSelectedDay(day);
+    setSelectedMonth(day.slice(0, 7));
+  }
+
+  async function saveExpense(draft: ExpenseDraft) {
+    setAppError("");
+    if (formExpense) {
+      await expenseRepository.update(formExpense.id, draft);
+    } else {
+      await expenseRepository.add(draft);
+    }
+    book.refresh();
+  }
+
+  async function deleteExpense(expense: Expense) {
+    setAppError("");
+    try {
+      await expenseRepository.softDelete(expense.id);
+      setUndoExpense(expense);
+      window.clearTimeout(undoTimer.current);
+      undoTimer.current = window.setTimeout(() => setUndoExpense(null), 5000);
+      book.refresh();
+    } catch (error) {
+      setAppError(
+        error instanceof Error
+          ? error.message
+          : "Impossible de supprimer cette dépense.",
+      );
+    }
+  }
+
+  async function undoDelete() {
+    if (!undoExpense) return;
+    setAppError("");
+    try {
+      await expenseRepository.undoDelete(undoExpense.id);
+      window.clearTimeout(undoTimer.current);
+      setUndoExpense(null);
+      book.refresh();
+    } catch (error) {
+      setAppError(
+        error instanceof Error
+          ? error.message
+          : "Impossible d'annuler la suppression.",
+      );
+    }
+  }
+
+  async function exportData(format: "json" | "csv") {
+    setAppError("");
+    setBackupNotice("");
+    try {
+      const expenses = await expenseRepository.listAll();
+      const date = getLocalDateString(new Date());
+      if (format === "json") {
+        downloadFile(
+          createBackup(expenses),
+          `akwe-wema-${date}.json`,
+          "application/json",
+        );
+      } else {
+        downloadFile(
+          createCsv(expenses),
+          `akwe-wema-${date}.csv`,
+          "text/csv;charset=utf-8",
+        );
+      }
+      setBackupNotice("Sauvegarde téléchargée.");
+    } catch (error) {
+      setAppError(
+        error instanceof Error ? error.message : "Export impossible.",
+      );
+    }
+  }
+
+  async function importData(file: File | undefined) {
+    if (!file) return;
+    setAppError("");
+    setBackupNotice("");
+    try {
+      const expenses = parseBackup(await file.text());
+      await expenseRepository.restore(expenses);
+      setRestoreVersion((version) => version + 1);
+      book.refresh();
+      setBackupNotice(`${expenses.length} dépense(s) restaurée(s).`);
+    } catch (error) {
+      setAppError(
+        error instanceof Error
+          ? error.message
+          : "Fichier de sauvegarde invalide.",
+      );
+    } finally {
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-5 py-10">
-      <section
-        aria-labelledby="app-title"
-        className="w-full max-w-lg rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-xl sm:p-10"
-      >
-        <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-[var(--accent)]">
-          Carnet de dépenses
-        </p>
-        <h1
-          id="app-title"
-          className="text-3xl font-semibold tracking-tight sm:text-4xl"
-        >
-          Akwɛ Wema
-        </h1>
-        <p className="mt-4 max-w-sm text-base leading-7 text-[var(--muted)]">
-          Preuve technique SQLite temporaire.
-        </p>
-        {status.state === "blocked" && (
-          <p
-            role="alert"
-            className="mt-6 text-sm font-medium text-[var(--accent)]"
-          >
-            {status.message}
-          </p>
-        )}
-        {status.state === "error" && (
-          <p role="alert" className="mt-6 text-sm text-red-700">
-            {status.message}
-          </p>
-        )}
-        {status.state === "ready" && (
-          <dl className="mt-6 grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-[var(--line)] p-3">
-              <dt className="text-sm text-[var(--muted)]">Valeur relue</dt>
-              <dd className="mt-1 font-semibold">{status.value ?? "aucune"}</dd>
-            </div>
-            <div className="rounded-xl border border-[var(--line)] p-3">
-              <dt className="text-sm text-[var(--muted)]">Nombre de lignes</dt>
-              <dd className="mt-1 font-semibold">{status.count}</dd>
-            </div>
-          </dl>
-        )}
-        <div className="mt-6 flex flex-col gap-3">
-          <button
-            type="button"
-            className="min-h-11 rounded-xl bg-[var(--accent)] px-4 py-3 font-semibold text-white"
-            onClick={() => void openAndCount()}
-            disabled={status.state === "loading" || status.state === "blocked"}
-          >
-            Ouvrir et compter
-          </button>
-          <label className="flex flex-col gap-2 text-sm font-medium">
-            Valeur de test
+    <div className="app-shell">
+      <header className="app-header">
+        <button type="button" className="brand" onClick={() => setView("day")}>
+          <span className="brand-mark" aria-hidden="true">
+            ɛ
+          </span>
+          <span>
+            Akwɛ <strong>Wema</strong>
+          </span>
+        </button>
+        <details className="backup-menu">
+          <summary className="quiet-button">Sauvegarde</summary>
+          <div className="backup-options">
+            <button type="button" onClick={() => void exportData("json")}>
+              Télécharger JSON
+            </button>
+            <button type="button" onClick={() => void exportData("csv")}>
+              Télécharger CSV
+            </button>
+            <button type="button" onClick={() => fileInput.current?.click()}>
+              Restaurer un fichier
+            </button>
             <input
-              className="min-h-11 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3"
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
+              ref={fileInput}
+              className="visually-hidden"
+              type="file"
+              accept=".json,application/json"
+              aria-label="Choisir une sauvegarde JSON"
+              onChange={(event) => void importData(event.target.files?.[0])}
             />
-          </label>
-          <button
-            type="button"
-            className="min-h-11 rounded-xl border border-[var(--accent)] px-4 py-3 font-semibold"
-            onClick={() => void write(value)}
-            disabled={
-              status.state === "loading" ||
-              status.state === "blocked" ||
-              value.length === 0
+          </div>
+        </details>
+      </header>
+
+      <nav className="view-tabs" aria-label="Pages du carnet">
+        <button
+          type="button"
+          className={view === "day" ? "view-tab active" : "view-tab"}
+          aria-current={view === "day" ? "page" : undefined}
+          onClick={() => setView("day")}
+        >
+          Aujourd’hui
+        </button>
+        <button
+          type="button"
+          className={view === "history" ? "view-tab active" : "view-tab"}
+          aria-current={view === "history" ? "page" : undefined}
+          onClick={() => setView("history")}
+        >
+          Historique
+        </button>
+      </nav>
+
+      <main className="app-main">
+        {book.state.kind === "blocked" && (
+          <p className="notice error-notice" role="alert">
+            {book.state.message}
+          </p>
+        )}
+        {book.state.kind === "error" && (
+          <p className="notice error-notice" role="alert">
+            {book.state.message}
+          </p>
+        )}
+        {book.state.kind === "loading" && (
+          <p className="loading-note" role="status">
+            Ouverture du cahier…
+          </p>
+        )}
+        {book.state.kind === "ready" && view === "day" && (
+          <DayJournal
+            selectedDay={selectedDay}
+            today={book.today}
+            expenses={book.dayExpenses}
+            total={book.dayTotal}
+            keyVersion={restoreVersion}
+            onChangeDay={changeSelectedDay}
+            onAdd={openAddForm}
+            onEdit={openEditForm}
+            onDelete={(item) => void deleteExpense(item)}
+          />
+        )}
+
+        {book.state.kind === "ready" && view === "history" && (
+          <ExpenseHistory
+            month={selectedMonth}
+            expenses={book.monthExpenses}
+            total={book.monthTotal}
+            onChangeMonth={(offset) =>
+              setSelectedMonth((month) => moveMonth(month, offset))
             }
-          >
-            Écrire puis relire
+            onEdit={openEditForm}
+            onDelete={(item) => void deleteExpense(item)}
+          />
+        )}
+
+        {appError && (
+          <p className="notice error-notice" role="alert">
+            {appError}
+          </p>
+        )}
+        {backupNotice && (
+          <p className="notice success-notice" role="status">
+            {backupNotice}
+          </p>
+        )}
+      </main>
+
+      {book.state.kind === "ready" && (
+        <button
+          type="button"
+          className="add-fab"
+          aria-label="Ajouter une dépense"
+          onClick={openAddForm}
+        >
+          <span aria-hidden="true">+</span>
+          <span>Ajouter</span>
+        </button>
+      )}
+
+      {undoExpense && (
+        <div className="undo-toast" role="status">
+          <span>Dépense supprimée</span>
+          <button type="button" onClick={() => void undoDelete()}>
+            Annuler
           </button>
         </div>
-      </section>
-    </main>
+      )}
+
+      {formExpense !== undefined && (
+        <ExpenseFormDialog
+          expense={formExpense}
+          initialDate={selectedDay}
+          suggestions={book.frequentLabels}
+          onClose={() => setFormExpense(undefined)}
+          onSave={saveExpense}
+        />
+      )}
+    </div>
   );
 }

@@ -25,9 +25,9 @@ export const expenseSchema = z
       .transform((value) => value.trim())
       .pipe(z.string().min(1).max(120)),
     spent_on: z.string().refine(isValidLocalDate, "Date locale invalide"),
-    created_at: z.string().min(1),
-    updated_at: z.string().min(1),
-    deleted_at: z.string().nullable(),
+    created_at: z.string().datetime(),
+    updated_at: z.string().datetime(),
+    deleted_at: z.string().datetime().nullable(),
   })
   .refine(
     (expense) => !isFutureLocalDate(expense.spent_on),

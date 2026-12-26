@@ -25,6 +25,11 @@ function requireSuccess(
 }
 
 export const expenseRepository = {
+  async open(): Promise<void> {
+    const response = await databaseClient.request({ type: "open" });
+    requireSuccess(response);
+  },
+
   async add(draft: ExpenseDraft): Promise<Expense> {
     const parsed = expenseDraftSchema.parse(draft);
     if (isFutureLocalDate(parsed.spent_on)) {
@@ -56,7 +61,7 @@ export const expenseRepository = {
 
     const response = await databaseClient.request({
       type: "expense-update",
-      id,
+      expenseId: id,
       amount: parsed.amount,
       label: parsed.label,
       spentOn: parsed.spent_on,
@@ -69,8 +74,17 @@ export const expenseRepository = {
     const timestamp = createTimestamp();
     const response = await databaseClient.request({
       type: "expense-delete",
-      id,
+      expenseId: id,
       deletedAt: timestamp,
+    });
+    requireSuccess(response);
+  },
+
+  async undoDelete(id: string): Promise<void> {
+    const response = await databaseClient.request({
+      type: "expense-undo-delete",
+      expenseId: id,
+      updatedAt: createTimestamp(),
     });
     requireSuccess(response);
   },
@@ -104,6 +118,15 @@ export const expenseRepository = {
     requireSuccess(response);
     if (response.type !== "expense-list") {
       throw new Error("Réponse inattendue lors du chargement du mois.");
+    }
+    return response.expenses.map((expense) => expenseSchema.parse(expense));
+  },
+
+  async listAll(): Promise<Expense[]> {
+    const response = await databaseClient.request({ type: "expense-list-all" });
+    requireSuccess(response);
+    if (response.type !== "expense-list") {
+      throw new Error("Réponse inattendue lors de l'export des dépenses.");
     }
     return response.expenses.map((expense) => expenseSchema.parse(expense));
   },

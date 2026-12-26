@@ -1,0 +1,122 @@
+.expense-dialog {
+  width: min(100% - 24px, 470px);
+  max-height: min(90dvh, 760px);
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 24px 24px 24px 7px;
+  background: var(--page);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.expense-dialog::backdrop {
+  background: rgb(17 35 25 / 52%);
+  backdrop-filter: blur(3px);
+}
+
+.expense-form {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+}
+
+.form-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 3px;
+}
+
+.form-heading h2 {
+  margin: 0;
+  font-size: 25px;
+  letter-spacing: -0.045em;
+}
+
+.close-button {
+  border: 0;
+  background: transparent;
+  font-size: 27px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field > input,
+.amount-input-wrap {
+  min-height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+
+.field > input {
+  width: 100%;
+  padding: 0 14px;
+  color: var(--ink);
+}
+
+.amount-input-wrap {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.amount-input-wrap input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.amount-input-wrap input:focus-visible {
+  outline: 0;
+}
+
+.amount-input-wrap > span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: -10px;
+}
+
+.suggestion-chip {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--green);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.save-button {
+  width: 100%;
+  margin-top: 1px;
+}
+
+.form-error,
+.error-notice {
+  color: var(--danger);
+}
+
+.form-error {
+  margin: -5px 0;
+  font-size: 13px;
+}
