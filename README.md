@@ -19,8 +19,29 @@ les totaux.
 - Exporter en JSON/CSV et restaurer depuis une sauvegarde JSON
 - Annuler une suppression pendant cinq secondes
 
-L'installation PWA et le mode hors ligne seront ajoutés ensuite. Pour l'instant, l'application se
-teste dans Chrome sur `localhost`.
+- Installer l'application sur un appareil compatible et l'utiliser hors ligne après le premier
+  chargement.
+
+## Installer sur mobile
+
+Ouvrez l'adresse de production dans Chrome Android et choisissez **Installer l'application** si le
+navigateur le propose. Sur iPhone/iPad, ouvrez le menu de partage de Safari puis **Sur l’écran
+d’accueil**. L'application doit être ouverte une première fois en ligne pour mettre les fichiers
+hors ligne en cache.
+
+Les données sont attachées à l'origine et au profil du navigateur. Pour les déplacer depuis
+`localhost` vers le domaine de production, exportez une sauvegarde JSON en local puis restaurez-la
+sur le domaine final. L'application demande au navigateur de protéger le stockage; cette protection
+n'est pas garantie. Gardez une sauvegarde JSON à part.
+
+## Déployer sur Vercel
+
+Le projet utilise le build Vite `npm run build`, publié depuis `dist`. Le fichier `vercel.json`
+configure la CSP, les en-têtes COOP/COEP nécessaires à SQLite WASM et la mise en cache des fichiers.
+Importez le dépôt dans Vercel comme application Vite, avec la racine du projet comme répertoire
+source. La CI GitHub exécute lint, vérification TypeScript, tests unitaires et un parcours Playwright
+hors ligne à chaque push et pull request. Pour le lancer localement, exécutez `npm run test:e2e`;
+Playwright construit l'application et lance son serveur de prévisualisation.
 
 ## Vie privée
 

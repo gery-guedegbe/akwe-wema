@@ -77,14 +77,20 @@ Arborescence cible. Marquer chaque élément comme créé au fil des étapes.
 
 Dernière mise à jour : 2026-12-26.
 
-- Fait : socle, stockage SQLite local et parcours principal de suivi des dépenses.
-- En cours : essai de l'application dans le navigateur.
-- Code : saisie, vue du jour, historique mensuel, suggestions, annulation et sauvegarde JSON/CSV.
+- Fait : socle, stockage SQLite local, parcours de dépenses, historique, sauvegarde JSON/CSV,
+  configuration PWA et protections de déploiement Vercel.
+- En cours : validation sur téléphone et connexion au compte Vercel avant le déploiement public.
+- Code : manifest et icônes PWA, précache SQLite WASM, confirmation des mises à jour, demande de
+  persistance du stockage, en-têtes Vercel, CI GitHub et test Playwright hors ligne.
 - Outils vérifiés : Node.js 24.15.0, npm 12.2.0, Git 2.54.0.
+- Dépendances d'outillage ajoutées : `vite-plugin-pwa` 2.0.0 et `@playwright/test` 1.66.1.
 - Dépendance choisie : TypeScript 6.0.3, compatible avec typescript-eslint 8.77.0.
 - Dépendance SQLite : `@sqlite.org/sqlite-wasm` 3.55.0-build1.
 - Dépendance de validation : Zod 4.6.7.
-- Tests du navigateur réalisés sur Chrome local; données de test isolées sur une origine de développement.
+- Vérification : lint, typecheck, 19 tests Vitest, build et scénario Playwright hors ligne réussis.
+- Test manuel navigateur : saisie SQLite après passage hors ligne sur le build de production.
+- Limite restante : installation physique sur Android/iOS non vérifiée. Le compte Vercel n'est pas
+  connecté et aucun remote Git n'est configuré; aucun déploiement ni push distant n'a été effectué.
 
 ## Ce qui reste
 
@@ -96,9 +102,9 @@ Dernière mise à jour : 2026-12-26.
 | 4. Saisie et journée         | À valider |
 | 5. Historique et suggestions | À valider |
 | 6. Sauvegarde                | À valider |
-| 7. PWA                       | À faire   |
-| 8. Qualité                   | À faire   |
-| 9. Mise en ligne             | À faire   |
+| 7. PWA                       | En cours  |
+| 8. Qualité                   | En cours  |
+| 9. Mise en ligne             | En cours  |
 
 Statuts : À faire, En cours, À valider, Validée (après accord de l'utilisateur seulement).
 
@@ -114,7 +120,8 @@ Statuts : À faire, En cours, À valider, Validée (après accord de l'utilisate
 
 ## Questions ouvertes
 
-- Installation PWA et hébergeur HTTPS reportés; priorité actuelle : application locale testable dans le navigateur.
+- Se connecter à Vercel dans Chrome pour créer le projet et obtenir l'URL de prévisualisation.
+- Tester l'installation et le mode avion sur un téléphone avant de déclarer l'étape PWA validée.
 
 ## Mettre à jour ce fichier
 

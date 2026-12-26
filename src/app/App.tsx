@@ -6,6 +6,7 @@ import ExpenseFormDialog from "../features/expenses/ExpenseFormDialog";
 import DayJournal from "../features/expenses/DayJournal";
 import { useExpenseBook } from "../features/expenses/useExpenseBook";
 import ExpenseHistory from "../features/history/ExpenseHistory";
+import PwaControls from "./PwaControls";
 import {
   createBackup,
   createCsv,
@@ -199,6 +200,8 @@ export default function App() {
           Historique
         </button>
       </nav>
+
+      <PwaControls />
 
       <main className="app-main">
         {book.state.kind === "blocked" && (

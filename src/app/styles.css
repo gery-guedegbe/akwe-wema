@@ -205,6 +205,62 @@ button:disabled {
   content: "";
 }
 
+.pwa-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.pwa-message {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 12px;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.pwa-action,
+.pwa-dismiss {
+  min-height: 44px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--green);
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 680;
+}
+
+.pwa-dismiss {
+  background: transparent;
+  color: var(--green);
+}
+
+.pwa-status,
+.pwa-error {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.pwa-status {
+  background: var(--green-pale);
+  color: var(--ink);
+}
+
+.pwa-error {
+  background: var(--danger-pale);
+  color: var(--danger);
+}
+
 .section-eyebrow {
   margin: 0 0 7px;
   color: var(--green);
