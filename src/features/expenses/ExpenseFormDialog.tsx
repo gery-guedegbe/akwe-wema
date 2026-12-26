@@ -72,6 +72,13 @@ export default function ExpenseFormDialog({
       className="expense-dialog"
       aria-labelledby="expense-dialog-title"
       onCancel={onClose}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          dialogRef.current?.close();
+          onClose();
+        }
+      }}
       onClick={(event) => {
         if (event.target === dialogRef.current) onClose();
       }}
