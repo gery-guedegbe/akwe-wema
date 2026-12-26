@@ -222,7 +222,11 @@ p {
   width: 44px;
   height: 44px;
   color: var(--danger);
-  font-size: 22px;
+}
+
+.row-delete svg {
+  width: 18px;
+  height: 18px;
 }
 
 .month-heading {

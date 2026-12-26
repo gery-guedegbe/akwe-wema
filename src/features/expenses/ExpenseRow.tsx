@@ -36,7 +36,20 @@ export default function ExpenseRow({
         aria-label={`Supprimer ${expense.label}`}
         onClick={() => onDelete(expense)}
       >
-        <span aria-hidden="true">−</span>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path
+            d="M4.5 7h15M10 10v7m4-7v7M6.5 7l.8 13h9.4l.8-13M9 7V4h6v3"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
       </button>
     </li>
   );
