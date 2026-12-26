@@ -83,7 +83,7 @@
 }
 
 .history-day .expense-row {
-  grid-template-columns: 0 minmax(0, 1fr) auto 38px;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
   gap: 8px;
 }
 
