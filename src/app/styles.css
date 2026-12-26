@@ -8,8 +8,6 @@
 
 @import "./responsive.css";
 
-@import "tailwindcss";
-
 :root {
   font-family: "Segoe UI", "Noto Sans", "DejaVu Sans", sans-serif;
   color: #202a23;
@@ -30,6 +28,8 @@
   --green-dark: #194533;
   --green-pale: #d5e8d8;
   --danger: #a94237;
+  --danger-pale: #f5dfdb;
+  --focus: #6c9d76;
   --shadow: 0 18px 48px rgb(34 65 47 / 8%);
 }
 
@@ -38,7 +38,7 @@
 }
 
 body {
-  min-width: 360px;
+  min-width: 320px;
   min-height: 100vh;
   margin: 0;
   background: var(--page);
@@ -57,7 +57,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #6c9d76;
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -117,7 +117,7 @@ button:disabled {
 
 .quiet-button {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   padding: 0 14px;
   border: 1px solid var(--line);
@@ -149,7 +149,7 @@ button:disabled {
 }
 
 .backup-options button {
-  min-height: 42px;
+  min-height: 44px;
   padding: 0 10px;
   border: 0;
   border-radius: 9px;
@@ -205,8 +205,7 @@ button:disabled {
   content: "";
 }
 
-.section-eyebrow,
-.form-kicker {
+.section-eyebrow {
   margin: 0 0 7px;
   color: var(--green);
   font-size: 13px;
@@ -220,14 +219,10 @@ p {
 }
 
 .row-delete {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   color: var(--danger);
   font-size: 22px;
-}
-
-.form-kicker {
-  margin-bottom: 4px;
 }
 
 .month-heading {
@@ -243,11 +238,13 @@ p {
 }
 
 .error-notice {
-  border-left: 3px solid var(--danger);
+  background: var(--danger-pale);
+  color: var(--danger);
 }
 
 .success-notice {
-  border-left: 3px solid var(--green);
+  background: var(--green-pale);
+  color: var(--ink);
 }
 
 .undo-toast {
@@ -272,7 +269,7 @@ p {
 }
 
 .undo-toast button {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border: 0;
   border-radius: 9px;
@@ -280,4 +277,33 @@ p {
   color: var(--green);
   cursor: pointer;
   font-weight: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color: #e8eee8;
+    background: #151d18;
+
+    --page: #151d18;
+    --surface: #202b23;
+    --surface-soft: #293a2d;
+    --ink: #e8eee8;
+    --muted: #afbeb1;
+    --line: #344539;
+    --green: #417b59;
+    --green-dark: #326949;
+    --green-pale: #263d2c;
+    --danger: #f28a7c;
+    --danger-pale: #402620;
+    --focus: #83b08d;
+    --shadow: 0 18px 48px rgb(0 0 0 / 22%);
+  }
+
+  .daily-total {
+    background: #214f38;
+  }
+
+  .brand-mark {
+    background: #417b59;
+  }
 }

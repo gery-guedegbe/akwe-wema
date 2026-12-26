@@ -18,6 +18,7 @@ export default function ExpenseFormDialog({
   onSave,
 }: ExpenseFormDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const amountInputRef = useRef<HTMLInputElement>(null);
   const [amount, setAmount] = useState("");
   const [label, setLabel] = useState("");
   const [spentOn, setSpentOn] = useState(getLocalDateString(new Date()));
@@ -29,6 +30,7 @@ export default function ExpenseFormDialog({
     if (!dialog) return;
 
     if (!dialog.open) dialog.showModal();
+    amountInputRef.current?.focus();
     setAmount(expense ? String(expense.amount) : "");
     setLabel(expense?.label ?? "");
     setSpentOn(expense?.spent_on ?? initialDate);
@@ -77,7 +79,6 @@ export default function ExpenseFormDialog({
       <form className="expense-form" onSubmit={(event) => void submit(event)}>
         <div className="form-heading">
           <div>
-            <p className="form-kicker">Dans le cahier</p>
             <h2 id="expense-dialog-title">
               {expense ? "Modifier la dépense" : "Nouvelle dépense"}
             </h2>
@@ -88,7 +89,14 @@ export default function ExpenseFormDialog({
             aria-label="Fermer"
             onClick={onClose}
           >
-            ×
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="m6 6 12 12M18 6 6 18"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
         </div>
 
@@ -96,7 +104,7 @@ export default function ExpenseFormDialog({
           <span>Montant</span>
           <div className="amount-input-wrap">
             <input
-              autoFocus
+              ref={amountInputRef}
               aria-label="Montant en FCFA"
               required
               type="number"
@@ -127,7 +135,11 @@ export default function ExpenseFormDialog({
           />
         </label>
         {matchingSuggestions.length > 0 && (
-          <div className="suggestions" aria-label="Motifs déjà utilisés">
+          <div
+            className="suggestions"
+            role="group"
+            aria-label="Motifs déjà utilisés"
+          >
             {matchingSuggestions.slice(0, 5).map((suggestion) => (
               <button
                 type="button"

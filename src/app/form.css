@@ -1,6 +1,7 @@
 .expense-dialog {
   width: min(100% - 24px, 470px);
   max-height: min(90dvh, 760px);
+  margin: auto;
   padding: 0;
   overflow: auto;
   border: 1px solid var(--line);
@@ -31,19 +32,25 @@
 .form-heading h2 {
   margin: 0;
   font-size: 25px;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.03em;
 }
 
 .close-button {
+  width: 44px;
+  height: 44px;
   border: 0;
   background: transparent;
-  font-size: 27px;
+}
+
+.close-button svg {
+  width: 20px;
+  height: 20px;
 }
 
 .field {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -59,6 +66,13 @@
   width: 100%;
   padding: 0 14px;
   color: var(--ink);
+  font-size: 16px;
+}
+
+.field > input::placeholder,
+.amount-input-wrap input::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 
 .amount-input-wrap {
@@ -78,8 +92,24 @@
   font-weight: 700;
 }
 
+.amount-input-wrap input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.amount-input-wrap input[type="number"]::-webkit-inner-spin-button,
+.amount-input-wrap input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
 .amount-input-wrap input:focus-visible {
   outline: 0;
+}
+
+.amount-input-wrap:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .amount-input-wrap > span {
@@ -96,14 +126,18 @@
 }
 
 .suggestion-chip {
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
   color: var(--green);
   cursor: pointer;
-  font-size: 12px;
+  font-size: 14px;
+}
+
+.suggestion-chip:hover {
+  background: var(--surface-soft);
 }
 
 .save-button {
